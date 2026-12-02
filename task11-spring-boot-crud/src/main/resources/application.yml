@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: task11-spring-boot-crud
+  profiles:
+    active: local
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always

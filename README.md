@@ -12,7 +12,9 @@ All Java tasks for the mentoring program.
 - **task6-rest-api** - Spring Boot REST API with JPA and Swagger (multi module project)
 - **task7-design-patterns** - Singleton pattern and Music Player
 - **task8-spring-booking** - Spring event booking with XML config
-- **task9-git-exercises** - Git exercises report
+- **task9-git-exercises** - Git exercises
+- **task10-microservices** - Microservices with RabbitMQ, Docker, Prometheus, Grafana, Kubernetes (Gradle)
+- **task11-spring-boot-crud** - Spring Boot CRUD with OAuth2 JWT, Flyway, Profiles, Actuator, Tests
 
 ## Build
 

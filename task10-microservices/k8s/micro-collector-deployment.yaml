@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-collector
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: micro-collector
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: micro-collector
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8083"
+    spec:
+      containers:
+        - name: micro-collector
+          image: micro-collector:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: RECIPIENT_URL
+              value: http://micro-recipient:8082
+            - name: COLLECTOR_INTERVAL
+              value: "25000"
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_DB
+              value: messages_db
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: postgres
+          ports:
+            - containerPort: 8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: micro-collector
+spec:
+  selector:
+    app: micro-collector
+  ports:
+    - port: 8083
+      targetPort: 8083

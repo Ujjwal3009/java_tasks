@@ -19,6 +19,7 @@
         <module>task7-design-patterns</module>
         <module>task8-spring-booking</module>
         <module>task9-git-exercises</module>
+        <module>task11-spring-boot-crud</module>
     </modules>
 
     <properties>

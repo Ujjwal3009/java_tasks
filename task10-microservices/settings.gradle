@@ -1,0 +1,2 @@
+rootProject.name = 'task10-microservices'
+include 'micro-sender', 'micro-recipient', 'micro-collector', 'micro-visualizer'

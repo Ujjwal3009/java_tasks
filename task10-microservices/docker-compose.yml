@@ -1,0 +1,112 @@
+version: '3.8'
+
+networks:
+  sender:
+  recipient:
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - sender
+      - recipient
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: messages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - recipient
+
+  micro-sender:
+    build: ./micro-sender
+    container_name: micro-sender
+    ports:
+      - "8081:8081"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - rabbitmq
+    networks:
+      - sender
+
+  micro-recipient:
+    build: ./micro-recipient
+    container_name: micro-recipient
+    ports:
+      - "8082:8082"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RECIPIENT_INTERVAL: 5000
+    depends_on:
+      - rabbitmq
+    networks:
+      - recipient
+
+  micro-collector:
+    build: ./micro-collector
+    container_name: micro-collector
+    ports:
+      - "8083:8083"
+    environment:
+      RECIPIENT_URL: http://micro-recipient:8082
+      COLLECTOR_INTERVAL: 25000
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: messages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    depends_on:
+      - micro-recipient
+      - postgres
+    networks:
+      - recipient
+
+  micro-visualizer:
+    build: ./micro-visualizer
+    container_name: micro-visualizer
+    ports:
+      - "8084:8084"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: messages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    depends_on:
+      - postgres
+    networks:
+      - recipient
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - sender
+      - recipient
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - recipient
