@@ -7,6 +7,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -42,8 +43,11 @@ public class ProductService {
     }
 
     public Product update(Long id, Product p) {
-        Product existing = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found: " + id));
+        Optional<Product> opt = repo.findById(id);
+        if (opt.isEmpty()) {
+            throw new RuntimeException("Product not found: " + id);
+        }
+        Product existing = opt.get();
         existing.setName(p.getName());
         existing.setCategory(p.getCategory());
         existing.setPrice(p.getPrice());

@@ -31,7 +31,6 @@ public class CollectorScheduler {
             return;
         }
 
-        // save each message to postgres
         for (int i = 0; i < list.size(); i++) {
             String msg = list.get(i);
             SavedMessage entity = new SavedMessage(msg, LocalDateTime.now());
