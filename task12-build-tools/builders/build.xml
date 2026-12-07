@@ -1,0 +1,54 @@
+<project name="builders" default="package" basedir="..">
+
+    <property name="utils.dir" value="${basedir}/utils"/>
+    <property name="services.dir" value="${basedir}/services"/>
+    <property name="admin.dir" value="${basedir}/admin"/>
+    <property name="web.dir" value="${basedir}/web"/>
+
+    <target name="clean">
+        <delete dir="${utils.dir}/target"/>
+        <delete dir="${services.dir}/target"/>
+        <delete dir="${admin.dir}/target"/>
+        <delete dir="${web.dir}/target"/>
+    </target>
+
+    <target name="compile">
+        <mkdir dir="${utils.dir}/target/classes"/>
+        <javac srcdir="${utils.dir}/src/main/java" destdir="${utils.dir}/target/classes" includeantruntime="false"/>
+
+        <mkdir dir="${services.dir}/target/classes"/>
+        <javac srcdir="${services.dir}/src/main/java" destdir="${services.dir}/target/classes" includeantruntime="false">
+            <classpath path="${utils.dir}/target/classes"/>
+        </javac>
+
+        <mkdir dir="${admin.dir}/target/classes"/>
+        <javac srcdir="${admin.dir}/src/main/java" destdir="${admin.dir}/target/classes" includeantruntime="false">
+            <classpath>
+                <pathelement path="${utils.dir}/target/classes"/>
+                <pathelement path="${services.dir}/target/classes"/>
+            </classpath>
+        </javac>
+
+        <mkdir dir="${web.dir}/target/classes"/>
+        <javac srcdir="${web.dir}/src/main/java" destdir="${web.dir}/target/classes" includeantruntime="false">
+            <classpath>
+                <pathelement path="${utils.dir}/target/classes"/>
+                <pathelement path="${services.dir}/target/classes"/>
+            </classpath>
+        </javac>
+    </target>
+
+    <target name="package" depends="compile">
+        <jar destfile="${admin.dir}/target/admin-1.0-SNAPSHOT.jar" basedir="${admin.dir}/target/classes">
+            <manifest>
+                <attribute name="Main-Class" value="com.epam.buildtools.admin.AdminApp"/>
+            </manifest>
+        </jar>
+
+        <war destfile="${web.dir}/target/web-1.0-SNAPSHOT.war" webxml="${web.dir}/src/main/webapp/WEB-INF/web.xml">
+            <fileset dir="${web.dir}/src/main/webapp"/>
+            <classes dir="${web.dir}/target/classes"/>
+        </war>
+    </target>
+
+</project>

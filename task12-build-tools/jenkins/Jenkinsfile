@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'BUILD_TOOL', choices: ['maven', 'gradle'], description: 'Choose build tool')
+    }
+
+    triggers {
+        pollSCM('H/5 * * * *')
+        cron('0 2 * * *')
+    }
+
+    stages {
+        stage('Build (continuous)') {
+            steps {
+                dir('task12-build-tools/builders') {
+                    script {
+                        if (params.BUILD_TOOL == 'maven') {
+                            sh 'mvn clean package'
+                        } else {
+                            sh 'gradle clean build'
+                        }
+                    }
+                }
+            }
+        }
+        stage('Deploy Local (deploy)') {
+            steps {
+                echo 'Deploying web.war to local Tomcat (QA)'
+            }
+        }
+        stage('Deploy Cloud (deploy_cloud)') {
+            steps {
+                echo 'Simulated local cloud deploy step'
+            }
+        }
+    }
+}

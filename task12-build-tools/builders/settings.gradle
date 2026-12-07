@@ -1,0 +1,8 @@
+rootProject.name = 'builders'
+
+include 'utils', 'services', 'admin', 'web'
+
+project(':utils').projectDir = file('../utils')
+project(':services').projectDir = file('../services')
+project(':admin').projectDir = file('../admin')
+project(':web').projectDir = file('../web')

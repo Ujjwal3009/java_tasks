@@ -15,6 +15,7 @@ All Java tasks for the mentoring program.
 - **task9-git-exercises** - Git exercises
 - **task10-microservices** - Microservices with RabbitMQ, Docker, Prometheus, Grafana, Kubernetes (Gradle)
 - **task11-spring-boot-crud** - Spring Boot CRUD with OAuth2 JWT, Flyway, Profiles, Actuator, Tests
+- **task12-build-tools** - Multi-module build tools (Maven/Gradle/Ant) with builders, admin, services, utils, web
 
 ## Build
 
